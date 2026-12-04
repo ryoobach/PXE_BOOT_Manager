@@ -79,32 +79,64 @@ public class MainPage : ContentPage
         body.Add(modeTabs);
         SelectMode(true);
 
-        body.Add(SectionTitle("설정"));
-        var roles = new Grid
+        // 서버와 클라이언트를 각각 선택하고, 클라이언트별 연결 서버를 지정하는 화면
+        body.Add(SectionTitle("서버"));
+        var serverList = new VerticalStackLayout { Spacing = 8 };
+        foreach (var serverName in new[] { "S1", "S2" })
         {
-            ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) },
-            ColumnSpacing = 12
-        };
-        roles.Add(SmallCard("서버", "S1 · S2 · …", "부팅 서비스를 제공"));
-        roles.Add(SmallCard("클라이언트", "C1 · C2 · …", "부팅할 장비를 선택"), 1);
-        body.Add(roles);
+            var serverCheck = new CheckBox { IsChecked = true, Color = blue, VerticalOptions = LayoutOptions.Center };
+            var serverLabel = new Label
+            {
+                Text = serverName, FontSize = 15, FontAttributes = FontAttributes.Bold,
+                TextColor = ink, VerticalOptions = LayoutOptions.Center
+            };
+            serverList.Add(new Border
+            {
+                BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"),
+                StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(10, 4),
+                Content = new HorizontalStackLayout { Spacing = 10, Children = { serverCheck, serverLabel } }
+            });
+        }
+        body.Add(serverList);
 
-        var guidance = new Border
+        body.Add(SectionTitle("클라이언트"));
+        var clientList = new VerticalStackLayout { Spacing = 8 };
+        foreach (var clientName in new[] { "C1", "C2", "C3", "C4" })
         {
-            BackgroundColor = Colors.White,
-            Stroke = Color.FromArgb("#E0E8F1"),
-            StrokeShape = new RoundRectangle { CornerRadius = 14 },
-            Padding = 14
-        };
-        var guidanceStack = new VerticalStackLayout { Spacing = 5 };
-        guidanceStack.Add(new Label { Text = "간편 설정 원칙", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = ink });
-        guidanceStack.Add(new Label
-        {
-            Text = "기본값으로 먼저 시작하고, 필요한 항목만 단계별로 설정합니다. 현재 화면은 인터페이스 시안이며 실제 네트워크 검색·부팅 기능은 아직 연결되지 않았습니다.",
-            FontSize = 12, TextColor = muted, LineBreakMode = LineBreakMode.WordWrap
-        });
-        guidance.Content = guidanceStack;
-        body.Add(guidance);
+            var clientCheck = new CheckBox { IsChecked = true, Color = blue, VerticalOptions = LayoutOptions.Center };
+            var clientLabel = new Label
+            {
+                Text = clientName, FontSize = 14, FontAttributes = FontAttributes.Bold,
+                TextColor = ink, WidthRequest = 42, VerticalOptions = LayoutOptions.Center
+            };
+            var serverPicker = new Picker
+            {
+                Title = "연결할 서버",
+                ItemsSource = new List<string> { "S1", "S2" },
+                SelectedItem = clientName is "C1" or "C2" ? "S1" : "S2",
+                FontSize = 13, WidthRequest = 150, VerticalOptions = LayoutOptions.Center
+            };
+            var row = new Grid
+            {
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Star)
+                },
+                ColumnSpacing = 8
+            };
+            row.Add(clientCheck);
+            row.Add(clientLabel, 1);
+            row.Add(serverPicker, 2);
+            clientList.Add(new Border
+            {
+                BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"),
+                StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(8, 2),
+                Content = row
+            });
+        }
+        body.Add(clientList);
 
         var logButton = new Button
         {
