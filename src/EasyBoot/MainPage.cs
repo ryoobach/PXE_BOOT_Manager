@@ -26,8 +26,54 @@ public class MainPage : ContentPage
 
         body.Add(header);
         body.Add(SectionTitle("어떤 환경에서 시작할까요?"));
-        body.Add(ModeCard("⚡", "다이렉트 연결", "공유기 없이 서버와 클라이언트를 직접 연결합니다.", "직접 연결 시작", () => SetStatus("다이렉트 연결 환경을 선택했습니다.")));
-        body.Add(ModeCard("⌂", "공유기 연결", "같은 공유기에 연결된 서버와 여러 클라이언트를 관리합니다.", "공유기 환경 시작", () => SetStatus("공유기 연결 환경을 선택했습니다.")));
+        // 연결 환경은 한 번에 하나만 보이도록 탭으로 전환합니다.
+        var modeTabs = new Grid
+        {
+            ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) },
+            ColumnSpacing = 8
+        };
+        var directTab = new Button
+        {
+            Text = "⚡  다이렉트 연결",
+            FontSize = 14,
+            FontAttributes = FontAttributes.Bold,
+            CornerRadius = 10,
+            HeightRequest = 48
+        };
+        var routerTab = new Button
+        {
+            Text = "⌂  공유기 연결",
+            FontSize = 14,
+            FontAttributes = FontAttributes.Bold,
+            CornerRadius = 10,
+            HeightRequest = 48
+        };
+        var modePanel = new VerticalStackLayout { Spacing = 0 };
+
+        void SelectMode(bool direct)
+        {
+            directTab.BackgroundColor = direct ? blue : Colors.White;
+            directTab.TextColor = direct ? Colors.White : navy;
+            directTab.BorderColor = Color.FromArgb("#DCE6F2");
+            directTab.BorderWidth = direct ? 0 : 1;
+            routerTab.BackgroundColor = direct ? Colors.White : blue;
+            routerTab.TextColor = direct ? navy : Colors.White;
+            routerTab.BorderColor = Color.FromArgb("#DCE6F2");
+            routerTab.BorderWidth = direct ? 1 : 0;
+
+            modePanel.Children.Clear();
+            modePanel.Children.Add(direct
+                ? ModeCard("⚡", "다이렉트 연결", "공유기 없이 서버와 클라이언트를 직접 연결합니다.", "직접 연결 시작", () => SetStatus("다이렉트 연결 환경을 선택했습니다."))
+                : ModeCard("⌂", "공유기 연결", "같은 공유기에 연결된 서버와 여러 클라이언트를 관리합니다.", "공유기 환경 시작", () => SetStatus("공유기 연결 환경을 선택했습니다.")));
+        }
+
+        directTab.Clicked += (_, _) => SelectMode(true);
+        routerTab.Clicked += (_, _) => SelectMode(false);
+        modeTabs.Add(directTab);
+        modeTabs.Add(routerTab, 1);
+        body.Add(modeTabs);
+        body.Add(modePanel);
+        SelectMode(true);
 
         body.Add(SectionTitle("부팅 구성"));
         var roles = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 12 };
