@@ -3,7 +3,7 @@
 ## 1. 문서 목적
 이 문서는 PXE Boot Manager의 개발, 빌드, 테스트 및 배포 절차를 일관되게 관리하기 위한 기준입니다.
 
-> 첫 화면 프로젝트는 .NET MAUI / C# 기반으로 시작하며 Android와 Windows x64를 대상으로 합니다. 실제 네트워크 부팅 기능은 단계적으로 추가하고, 각 기능은 빌드와 장비 테스트로 확인합니다.
+> 첫 화면 프로젝트는 .NET MAUI / C# 기반입니다. 현재 우선 대상은 Windows x64이며, Android는 Windows와 분리된 별도 빌드 경로로 진행합니다. 실제 네트워크 부팅 기능은 단계적으로 추가하고, 각 기능은 빌드와 장비 테스트로 확인합니다.
 
 ## 2. 기본 원칙
 - 빌드 전에 저장소의 최신 변경 사항과 이 문서를 확인합니다.
@@ -30,11 +30,11 @@
 프로젝트의 기술 스택이 확인되면 아래 항목을 실제 명령으로 채웁니다.
 
 - 개발 언어 / 프레임워크: C# / .NET MAUI
-- 대상 플랫폼: Android, Windows x64
-- 필수 SDK 및 도구: .NET 10 SDK, MAUI Android 및 Windows workload
+- 현재 빌드 대상 플랫폼: Windows x64 전용 (Android는 별도 후속 빌드)
+- 필수 SDK 및 도구: .NET 10 SDK, MAUI Windows workload
 - 프로젝트 경로: `src/EasyBoot/EasyBoot.csproj`
-- Android 빌드: `dotnet publish src/EasyBoot/EasyBoot.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk`
-- Windows x64 빌드: `dotnet publish src/EasyBoot/EasyBoot.csproj -f net10.0-windows10.0.19041.0 -c Release -r win-x64 -p:WindowsPackageType=None`
+- Android 빌드: Windows x64 안정화 후 별도 워크플로에서 진행 (현재 Windows 빌드에 포함하지 않음)
+- Windows x64 빌드: `dotnet publish src/EasyBoot/EasyBoot.csproj -f net10.0-windows10.0.19041.0 -c Release -r win-x64 --self-contained true -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true`
 - 자동 빌드: `.github/workflows/build.yml` (GitHub Actions)
 - 앱 아이콘 원본: `assets/branding/app-icon.png`
 - 테스트 명령: 프로젝트별 테스트 추가 전까지 실행 및 기본 화면 확인
