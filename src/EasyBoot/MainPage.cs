@@ -101,7 +101,7 @@ public class MainPage : ContentPage
         logButton.Clicked += async (_, _) => await SendLogsAsync(logButton);
         body.Add(logButton);
 
-        var footer = new Label { Text = "Ryoo Jaesang & 최피디   ·   v0.01", FontSize = 11, TextColor = muted, HorizontalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, 8, 0, 4) };
+        var footer = new Label { Text = "Ryoo Jaesang & 최피디   ·   v0.02", FontSize = 11, TextColor = muted, HorizontalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, 8, 0, 4) };
         body.Add(footer);
 
         Content = new ScrollView { Content = body };
