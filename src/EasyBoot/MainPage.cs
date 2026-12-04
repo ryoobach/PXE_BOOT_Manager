@@ -113,7 +113,7 @@ public class MainPage : ContentPage
             button.IsEnabled = false;
             button.Text = "로그 전송 중...";
             var path = await GitHubLogUploader.UploadCurrentLogAsync();
-            await DisplayAlert("전송 완료", $"로그가 GitHub에 저장되었습니다.\\n{path}", "확인");
+            await DisplayAlert("전송 완료", $"로그가 GitHub에 저장되었습니다.\n{path}", "확인");
         }
         catch (Exception ex)
         {
@@ -130,6 +130,6 @@ public class MainPage : ContentPage
     async Task SetStatus(string message)
     {
         AppLogger.Info(message);
-        await DisplayAlert("이지부트", message + "\\n현재는 화면 동작 확인용이며 네트워크 기능은 다음 단계에서 구현합니다.", "확인");
+        await DisplayAlert("이지부트", message + "\n현재는 화면 동작 확인용이며 네트워크 기능은 다음 단계에서 구현합니다.", "확인");
     }
 }
