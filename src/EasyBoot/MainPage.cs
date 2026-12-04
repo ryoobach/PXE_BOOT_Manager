@@ -133,7 +133,7 @@ public class MainPage : ContentPage
         var content = new VerticalStackLayout { Padding = new Thickness(28, 36), Spacing = 14, HorizontalOptions = LayoutOptions.Fill, VerticalOptions = LayoutOptions.Center };
         content.Add(new Image { Source = "app_icon.png", WidthRequest = 112, HeightRequest = 112, Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center });
         content.Add(new Label { Text = "이지부트", FontSize = 24, FontAttributes = FontAttributes.Bold, TextColor = navy, HorizontalTextAlignment = TextAlignment.Center });
-        content.Add(new Label { Text = "버전 0.01", FontSize = 15, TextColor = ink, HorizontalTextAlignment = TextAlignment.Center });
+        content.Add(new Label { Text = "버전 0.02", FontSize = 15, TextColor = ink, HorizontalTextAlignment = TextAlignment.Center });
         content.Add(new Label { Text = "개발일: 2026.12.05", FontSize = 13, TextColor = muted, HorizontalTextAlignment = TextAlignment.Center });
         content.Add(new Label { Text = "Ryoo Jaesang & 최피디", FontSize = 13, TextColor = ink, HorizontalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, 8, 0, 8) });
         var close = new Button { Text = "닫기", BackgroundColor = blue, TextColor = Colors.White, FontAttributes = FontAttributes.Bold, CornerRadius = 10, HeightRequest = 46 };
