@@ -68,9 +68,9 @@ public static class AppLogger
 
     private static string Redact(string value)
     {
-        value = Regex.Replace(value, @"(?i)(bearer\\s+)[^\\s]+", "$1[REDACTED]");
+        value = Regex.Replace(value, @"(?i)(bearer\s+)[^\s]+", "$1[REDACTED]");
         value = Regex.Replace(value, @"(?i)(gh[pousr]_[A-Za-z0-9_]{20,})", "[REDACTED_TOKEN]");
-        value = Regex.Replace(value, @"(?i)(password|token|secret|authorization)\\s*[:=]\\s*[^\\s,;]+", "$1=[REDACTED]");
+        value = Regex.Replace(value, @"(?i)(password|token|secret|authorization)\s*[:=]\s*[^\s,;]+", "$1=[REDACTED]");
         return value;
     }
 }
