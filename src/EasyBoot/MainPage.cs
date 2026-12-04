@@ -87,5 +87,49 @@ public class MainPage : ContentPage
         return new Border { BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"), StrokeShape = new RoundRectangle { CornerRadius = 14 }, Padding = 14, Content = stack };
     }
 
-    void SetStatus(string message) => DisplayAlert("이지부트", message + "\n현재는 화면 동작 확인용이며 네트워크 기능은 다음 단계에서 구현합니다.", "확인");
+    async Task SendLogsAsync(Button button)
+    {
+        try
+        {
+            AppLogger.Info("User requested diagnostic log upload.");
+            var token = await GitHubLogUploader.GetSavedTokenAsync();
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                var entered = await DisplayPromptAsync(
+                    "GitHub 로그 전송 설정",
+                    "최초 1회 GitHub Fine-grained 토큰을 입력해 주세요. 저장소 ryoobach/PXE_BOOT_Manager의 Contents 권한을 Read and write로 설정해야 합니다. 토큰은 기기에 안전하게 저장되며 로그에는 기록하지 않습니다.",
+                    "저장",
+                    "취소",
+                    "GitHub 토큰",
+                    200,
+                    Keyboard.Default,
+                    "",
+                    true);
+                if (string.IsNullOrWhiteSpace(entered))
+                    return;
+                await GitHubLogUploader.SaveTokenAsync(entered);
+            }
+
+            button.IsEnabled = false;
+            button.Text = "로그 전송 중...";
+            var path = await GitHubLogUploader.UploadCurrentLogAsync();
+            await DisplayAlert("전송 완료", $"로그가 GitHub에 저장되었습니다.\\n{path}", "확인");
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Error("Diagnostic log upload failed.", ex);
+            await DisplayAlert("전송 실패", ex.Message, "확인");
+        }
+        finally
+        {
+            button.IsEnabled = true;
+            button.Text = "오류 로그 GitHub 전송";
+        }
+    }
+
+    async Task SetStatus(string message)
+    {
+        AppLogger.Info(message);
+        await DisplayAlert("이지부트", message + "\\n현재는 화면 동작 확인용이며 네트워크 기능은 다음 단계에서 구현합니다.", "확인");
+    }
 }
