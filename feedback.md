@@ -177,3 +177,14 @@
 - 조치: 수동 `Program.cs` 제거 커밋 `ba85c310328c7ea0acefd13a62e4ffdf3f9dce8a`.
 - 다음 확인: Windows x64 빌드에서 시작점 오류가 사라지는지 확인. 이후 발생하는 실제 컴파일 오류를 한 번에 수정.
 - 빌드 성공 전까지 버전 0.01 유지.
+
+
+## 14. Windows x64 전용 재빌드 및 플랫폼 분리 결정 (2026-12-05)
+
+- 사용자 결정: 우선 Windows x64만 빌드한다. Android는 Windows 빌드와 분리하여 별도 다이렉트 빌드 경로로 진행한다.
+- 현재 .github/workflows/build.yml은 Windows job만 실행하며, TargetFrameworks=net10.0-windows10.0.19041.0 속성으로 Windows 대상만 publish하도록 제한되어 있다.
+- run #19 (47426133104)의 실제 실패 원인은 MainPage.cs(106,37)의 CS1501: DisplayPromptAsync에 지원되지 않는 9개 인수를 전달한 컴파일 오류였다. 중복 Windows 진입점은 이미 제거되어 이 실행에서 더 이상 오류가 아니었다.
+- 조치: 토큰 입력을 IsPassword=true인 MAUI Entry를 포함한 별도 모달 화면으로 교체하여 비밀번호 표시 문제도 함께 해결한다.
+- 수정 커밋: 195196e172806bbee92ffcc0bfd8dda853cd4280
+- 다음 빌드: Windows x64 전용 자동 실행 결과를 확인한다. 빌드 성공 및 기본 실행 검증 전까지 정식 버전은 0.01 유지한다.
+- Android는 이번 Windows 빌드에 포함하지 않는다.
