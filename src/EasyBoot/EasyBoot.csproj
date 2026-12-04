@@ -20,7 +20,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
     <MauiIcon Include="../../assets/branding/app-icon.png" />
-    <MauiImage Include="../../icon.png" Link="app_icon.png" />
+    <MauiImage Include="../../assets/branding/app-icon.png" Link="app_icon.png" />
     <MauiImage Include="Resources/Images/direct_connect.svg" />
     <MauiImage Include="Resources/Images/router_ports.svg" />
   </ItemGroup>
