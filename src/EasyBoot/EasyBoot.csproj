@@ -7,7 +7,7 @@
     <SingleProject>true</SingleProject>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <ApplicationTitle>이지부트</ApplicationTitle>
+    <ApplicationTitle>Easy PXE Boot</ApplicationTitle>
     <ApplicationId>com.ryoojaesang.easyboot</ApplicationId>
     <ApplicationDisplayVersion>0.02</ApplicationDisplayVersion>
     <ApplicationVersion>2</ApplicationVersion>
