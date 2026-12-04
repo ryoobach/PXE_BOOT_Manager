@@ -1,5 +1,9 @@
 name: EasyBoot Build
 
+concurrency:
+  group: easyboot-windows-x64
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
