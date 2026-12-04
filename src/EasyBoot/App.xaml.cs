@@ -9,16 +9,18 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(new NavigationPage(new MainPage())
+        var page = new MainPage();
+        var navigation = new NavigationPage(page)
         {
             BarBackgroundColor = Color.FromArgb("#14263D"),
             BarTextColor = Colors.White
-        })
+        };
+        return new Window(navigation)
         {
             Width = 640,
-            Height = 480,
+            Height = 960,
             MinimumWidth = 560,
-            MinimumHeight = 420
+            MinimumHeight = 840
         };
     }
 }
