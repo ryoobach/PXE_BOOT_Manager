@@ -179,47 +179,8 @@ public class MainPage : ContentPage
 
     async Task ShowAboutAsync()
     {
-        var aboutPage = new ContentPage { Title = "앱 정보", BackgroundColor = Color.FromArgb("#F4F7FB") };
-        var content = new VerticalStackLayout
-        {
-            Padding = new Thickness(18, 20), Spacing = 8,
-            HorizontalOptions = LayoutOptions.Fill, VerticalOptions = LayoutOptions.Center
-        };
-        content.Add(new Image
-        {
-            Source = "app_icon_image.png", WidthRequest = 58, HeightRequest = 58,
-            Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center
-        });
-        content.Add(new Label
-        {
-            Text = "Easy PXE Boot", FontSize = 18, FontAttributes = FontAttributes.Bold,
-            TextColor = navy, HorizontalTextAlignment = TextAlignment.Center
-        });
-        content.Add(new Label
-        {
-            Text = $"버전 {AppInfo.Current.VersionString}", FontSize = 13,
-            TextColor = ink, HorizontalTextAlignment = TextAlignment.Center
-        });
-        content.Add(new Label
-        {
-            Text = "개발일: 2026.12.05", FontSize = 12,
-            TextColor = muted, HorizontalTextAlignment = TextAlignment.Center
-        });
-        content.Add(new Label
-        {
-            Text = "Ryoo Jaesang & 최피디", FontSize = 12,
-            TextColor = ink, HorizontalTextAlignment = TextAlignment.Center,
-            Margin = new Thickness(0, 3, 0, 5)
-        });
-        var close = new Button
-        {
-            Text = "닫기", BackgroundColor = blue, TextColor = Colors.White,
-            FontAttributes = FontAttributes.Bold, CornerRadius = 9, HeightRequest = 38, FontSize = 13
-        };
-        close.Clicked += async (_, _) => await Navigation.PopModalAsync();
-        content.Add(close);
-        aboutPage.Content = content;
-        await Navigation.PushModalAsync(new NavigationPage(aboutPage));
+        var details = $"Easy PXE Boot\n버전 {AppInfo.Current.VersionString}\n개발일: 2026.12.05\nRyoo Jaesang & 최피디";
+        await DisplayAlert("앱 정보", details, "닫기");
     }
 
     View SmallCard(string title, string count, string desc)
