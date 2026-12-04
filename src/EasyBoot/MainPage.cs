@@ -18,7 +18,7 @@ public class MainPage : ContentPage
         BackgroundColor = Color.FromArgb("#F4F7FB");
 
         var header = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 12 };
-        var mark = new Border { WidthRequest = 58, HeightRequest = 58, BackgroundColor = Colors.White, Stroke = Color.FromArgb("#DCE6F2"), StrokeShape = new RoundRectangle { CornerRadius = 14 }, Padding = 4, Content = new Image { Source = "app_icon.png", Aspect = Aspect.AspectFit } };
+        var mark = new Border { WidthRequest = 58, HeightRequest = 58, BackgroundColor = Colors.White, Stroke = Color.FromArgb("#DCE6F2"), StrokeShape = new RoundRectangle { CornerRadius = 14 }, Padding = 4, Content = new Image { Source = "app_icon_image.png", Aspect = Aspect.AspectFit } };
         var heading = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
         heading.Add(new Label { Text = "이지부트", FontSize = 25, FontAttributes = FontAttributes.Bold, TextColor = navy });
         header.Add(mark); header.Add(heading, 1);
@@ -131,7 +131,7 @@ public class MainPage : ContentPage
     {
         var aboutPage = new ContentPage { Title = "앱 정보", BackgroundColor = Color.FromArgb("#F4F7FB") };
         var content = new VerticalStackLayout { Padding = new Thickness(28, 36), Spacing = 14, HorizontalOptions = LayoutOptions.Fill, VerticalOptions = LayoutOptions.Center };
-        content.Add(new Image { Source = "app_icon.png", WidthRequest = 112, HeightRequest = 112, Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center });
+        content.Add(new Image { Source = "app_icon_image.png", WidthRequest = 112, HeightRequest = 112, Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center });
         content.Add(new Label { Text = "이지부트", FontSize = 24, FontAttributes = FontAttributes.Bold, TextColor = navy, HorizontalTextAlignment = TextAlignment.Center });
         content.Add(new Label { Text = $"버전 {AppInfo.Current.VersionString}", FontSize = 15, TextColor = ink, HorizontalTextAlignment = TextAlignment.Center });
         content.Add(new Label { Text = "개발일: 2026.12.05", FontSize = 13, TextColor = muted, HorizontalTextAlignment = TextAlignment.Center });

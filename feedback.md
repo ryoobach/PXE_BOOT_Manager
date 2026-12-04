@@ -269,3 +269,12 @@
 - 수정 커밋: c0dcdf4e160fddc7e9d3cb35c48df49303815039
 - 정식 버전: 0.02 후보 유지. 이번 실패는 버전 증가로 계산하지 않음.
 - 다음 단계: 자동 재빌드 결과에서 Resizetizer가 Link 이름을 적용하는지 확인. 실패 시 브랜딩 파일 자체를 Git blob/tree 방식으로 app_icon.png로 변경.
+
+
+## 21. Windows x64 빌드 #36 실패 및 아이콘 중복 출력명 수정 (2026-12-05)
+- 실행: GitHub Actions run 47436367875, 소스 커밋 c0dcdf4e160fddc7e9d3cb35c48df49303815039
+- 결과: 실패. MAUI Resizetizer 오류: `One or more duplicate file names were detected. All image output filenames must be unique: app_icon`.
+- 원인: 동일한 `assets/branding/app-icon.png`를 `MauiIcon`과 `MauiImage`에 모두 `app_icon.png`라는 동일 논리 이름으로 등록하여 출력 파일명이 충돌함.
+- 조치: `MauiIcon`은 `app_icon.png`로 유지하고, 화면에서 사용하는 `MauiImage`의 논리 이름을 `app_icon_image.png`로 분리함. MainPage.cs의 헤더 및 앱 정보창 이미지 참조도 `app_icon_image.png`로 변경.
+- 정식 버전: 0.02 후보 유지. 실패한 빌드는 버전 증가로 계산하지 않음.
+- 검증: 다음 Windows x64 빌드에서 Resizetizer 중복 파일명 오류 해소 여부와 패키지 생성 여부 확인.
