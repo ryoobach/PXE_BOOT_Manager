@@ -9,14 +9,17 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>이지부트</ApplicationTitle>
     <ApplicationId>com.ryoojaesang.easyboot</ApplicationId>
-    <ApplicationDisplayVersion>0.01</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.02</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</SupportedOSPlatformVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
-    <MauiIcon Include="../../icon.png" />
+    <MauiIcon Include="../../assets/branding/app-icon.png" />
     <MauiImage Include="../../icon.png" Link="app_icon.png" />
     <MauiImage Include="Resources/Images/direct_connect.svg" />
     <MauiImage Include="Resources/Images/router_ports.svg" />
