@@ -259,3 +259,13 @@
 - v0.02는 다음 버전 후보이며, .NET/Windows App SDK 자체 포함 및 정돈된 ZIP 구조를 검증하는 중이다.
 - 앱 정보창은 고정 문자열 대신 `AppInfo.Current.VersionString`을 사용해 프로젝트 버전과 자동으로 일치시킨다.
 - 현재 Windows x64 우선 진행이며 Android는 별도 후속 빌드 경로로 분리한다.
+
+
+## 20. Windows x64 빌드 #35 실패 및 아이콘 이름 수정 (2026-12-05)
+- 실행: GitHub Actions run 47434330644, 소스 커밋 79903362b6312a535245e822cb2f79c20eefcf67
+- 결과: 실패. Windows x64 publish 중 MAUI Resizetizer가 `app-icon` 리소스 이름을 거부함. 오류: 파일명은 소문자로 시작/종료하고 영문자·숫자·밑줄만 허용.
+- workload 설치 및 NuGet restore는 성공했고, 앱 코드 컴파일 오류가 아니라 아이콘 리소스 이름 검증 단계에서 중단됨.
+- 조치: `MauiIcon` 항목에 `Link="app_icon.png"`를 지정해 MAUI에 노출되는 논리 파일명을 유효한 소문자/밑줄 이름으로 변경함. 원본 브랜딩 파일은 `assets/branding/app-icon.png`에 유지.
+- 수정 커밋: c0dcdf4e160fddc7e9d3cb35c48df49303815039
+- 정식 버전: 0.02 후보 유지. 이번 실패는 버전 증가로 계산하지 않음.
+- 다음 단계: 자동 재빌드 결과에서 Resizetizer가 Link 이름을 적용하는지 확인. 실패 시 브랜딩 파일 자체를 Git blob/tree 방식으로 app_icon.png로 변경.
