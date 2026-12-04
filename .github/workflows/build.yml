@@ -10,6 +10,7 @@ on:
     branches: [ main ]
     paths:
       - 'src/EasyBoot/**'
+      - 'assets/**'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -17,15 +18,81 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
       - name: Install MAUI Windows workload
         run: dotnet workload install maui-windows
-      - name: Build Windows x64
-        run: dotnet publish src/EasyBoot/EasyBoot.csproj -f net10.0-windows10.0.19041.0 -p:TargetFrameworks=net10.0-windows10.0.19041.0 -c Release -r win-x64 -p:WindowsPackageType=None
+
+      - name: Build self-contained Windows x64 app
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet publish src/EasyBoot/EasyBoot.csproj -f net10.0-windows10.0.19041.0 -p:TargetFrameworks=net10.0-windows10.0.19041.0 -c Release -r win-x64 --self-contained true -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+          if ($LASTEXITCODE -ne 0) { throw 'Windows x64 self-contained publish failed.' }
+
+      - name: Organize portable folder and create ZIP with SHA-256
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $publish = Join-Path $PWD 'src/EasyBoot/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish'
+          if (!(Test-Path (Join-Path $publish 'EasyBoot.exe'))) { throw 'EasyBoot.exe is missing from publish output.' }
+          if (!(Test-Path (Join-Path $publish 'coreclr.dll'))) { throw '.NET runtime is not self-contained: coreclr.dll is missing.' }
+          $dist = Join-Path $PWD 'dist'
+          $packageRoot = Join-Path $dist 'EasyBoot-Windows-x64-v0.02'
+          $program = Join-Path $packageRoot 'Program'
+          New-Item -ItemType Directory -Force $program | Out-Null
+          Copy-Item -Path (Join-Path $publish '*') -Destination $program -Recurse -Force
+
+          @'
+          @echo off
+          setlocal
+          set "APP=%~dp0Program\EasyBoot.exe"
+          if not exist "%APP%" (
+            echo EasyBoot.exe 파일을 찾을 수 없습니다.
+            echo 압축을 풀 때 Program 폴더 구조를 유지해 주세요.
+            pause
+            exit /b 1
+          )
+          start "" /D "%~dp0Program" "%APP%"
+          exit /b 0
+          '@ | Set-Content -Path (Join-Path $packageRoot '00_이지부트_실행.cmd') -Encoding ASCII
+
+          @'
+          이지부트 Windows x64 포터블 실행 패키지 v0.02
+
+          1. 이 ZIP 전체를 원하는 위치에 압축 해제합니다.
+          2. 최상위 폴더의 00_이지부트_실행.cmd를 두 번 클릭합니다.
+          3. Program 폴더 안의 EasyBoot.exe와 DLL/런타임 파일은 함께 있어야 합니다. 파일을 따로 옮기거나 삭제하지 마세요.
+
+          .NET 런타임과 Windows App SDK 런타임을 프로그램 폴더에 자체 포함한 패키지입니다.
+          별도 .NET 또는 Windows App Runtime 설치/다운로드 없이 실행하도록 구성했습니다.
+          로그는 프로그램 폴더가 아닌 앱 전용 데이터 영역에 저장됩니다.
+
+          현재 버전은 화면 흐름 확인용 인터페이스입니다. 실제 DHCP/PXE/TFTP/HTTP 네트워크 부팅 기능은 아직 연결되지 않았습니다.
+          '@ | Set-Content -Path (Join-Path $packageRoot '실행방법.txt') -Encoding UTF8
+
+          $zip = Join-Path $dist 'EasyBoot-Windows-x64-v0.02.zip'
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($packageRoot, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          [System.IO.File]::WriteAllText($zip + '.sha256', "$hash  EasyBoot-Windows-x64-v0.02.zip`n", [System.Text.Encoding]::ASCII)
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $names = @($archive.Entries | ForEach-Object FullName)
+            if ($names -notcontains '00_이지부트_실행.cmd' -or $names -notcontains 'Program/EasyBoot.exe') { throw 'Portable ZIP folder structure is incomplete.' }
+            if ($names -notcontains 'Program/coreclr.dll') { throw 'Portable ZIP does not contain the .NET runtime.' }
+          } finally { $archive.Dispose() }
+          Write-Host "Package ready: $zip"
+          Write-Host "SHA-256: $hash"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: EasyBoot-Windows-x64-v0.01
-          path: src/EasyBoot/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/**
+          name: EasyBoot-Windows-x64-v0.02
+          path: |
+            dist/EasyBoot-Windows-x64-v0.02.zip
+            dist/EasyBoot-Windows-x64-v0.02.zip.sha256
           if-no-files-found: error
