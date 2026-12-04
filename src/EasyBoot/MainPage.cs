@@ -21,11 +21,9 @@ public class MainPage : ContentPage
         var mark = new Border { WidthRequest = 58, HeightRequest = 58, BackgroundColor = Colors.White, Stroke = Color.FromArgb("#DCE6F2"), StrokeShape = new RoundRectangle { CornerRadius = 14 }, Padding = 4, Content = new Image { Source = "app_icon.png", Aspect = Aspect.AspectFit } };
         var heading = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
         heading.Add(new Label { Text = "이지부트", FontSize = 25, FontAttributes = FontAttributes.Bold, TextColor = navy });
-        heading.Add(new Label { Text = "복잡한 설정 없이, 간편하게 네트워크 부팅", FontSize = 12, TextColor = muted });
         header.Add(mark); header.Add(heading, 1);
 
         body.Add(header);
-        body.Add(SectionTitle("어떤 환경에서 시작할까요?"));
         // 연결 환경은 한 번에 하나만 보이도록 탭으로 전환합니다.
         var modeTabs = new Grid
         {
@@ -63,8 +61,8 @@ public class MainPage : ContentPage
 
             modePanel.Children.Clear();
             modePanel.Children.Add(direct
-                ? ModeCard("direct_connect.png", "다이렉트 연결", "RJ45 랜 케이블 커넥터 두 개를 서로 직접 연결합니다.", "직접 연결 시작", () => SetStatus("다이렉트 연결 환경을 선택했습니다."))
-                : ModeCard("router_ports.png", "공유기 연결", "공유기 앞면의 LAN 포트에 서버와 여러 클라이언트를 연결합니다.", "공유기 환경 시작", () => SetStatus("공유기 연결 환경을 선택했습니다.")));
+                ? ModeCard("direct_connect.png", "다이렉트 연결", "직접 연결 시작", () => SetStatus("다이렉트 연결 환경을 선택했습니다."))
+                : ModeCard("router_ports.png", "공유기 연결", "공유기 환경 시작", () => SetStatus("공유기 연결 환경을 선택했습니다.")));
         }
 
         directTab.Clicked += (_, _) => SelectMode(true);
@@ -88,6 +86,15 @@ public class MainPage : ContentPage
         status.Content = statusStack;
         body.Add(status);
 
+        var aboutButton = new Button
+        {
+            Text = "앱 정보", BackgroundColor = Colors.White, TextColor = navy,
+            FontAttributes = FontAttributes.Bold, BorderColor = Color.FromArgb("#DCE6F2"),
+            BorderWidth = 1, CornerRadius = 10, HeightRequest = 44, FontSize = 14
+        };
+        aboutButton.Clicked += async (_, _) => await ShowAboutAsync();
+        body.Add(aboutButton);
+
         var logButton = new Button
         {
             Text = "오류 로그 GitHub 전송",
@@ -101,27 +108,39 @@ public class MainPage : ContentPage
         logButton.Clicked += async (_, _) => await SendLogsAsync(logButton);
         body.Add(logButton);
 
-        var footer = new Label { Text = "Ryoo Jaesang & 최피디   ·   v0.02", FontSize = 11, TextColor = muted, HorizontalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, 8, 0, 4) };
-        body.Add(footer);
-
         Content = new ScrollView { Content = body };
     }
 
     View SectionTitle(string text) => new Label { Text = text, FontSize = 16, FontAttributes = FontAttributes.Bold, TextColor = ink, Margin = new Thickness(2, 4, 0, 0) };
 
-    View ModeCard(string iconFile, string title, string description, string buttonText, Action action)
+    View ModeCard(string iconFile, string title, string buttonText, Action action)
     {
         var stack = new VerticalStackLayout { Spacing = 9 };
         var top = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 10 };
         top.Add(new Border { WidthRequest = 76, HeightRequest = 66, BackgroundColor = pale, StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 12 }, Padding = 5, Content = new Image { Source = iconFile, Aspect = Aspect.AspectFit } });
         var texts = new VerticalStackLayout { Spacing = 3, VerticalOptions = LayoutOptions.Center };
         texts.Add(new Label { Text = title, FontSize = 17, FontAttributes = FontAttributes.Bold, TextColor = navy });
-        texts.Add(new Label { Text = description, FontSize = 12, TextColor = muted, LineBreakMode = LineBreakMode.WordWrap });
         top.Add(texts, 1); stack.Add(top);
         var button = new Button { Text = buttonText, BackgroundColor = blue, TextColor = Colors.White, FontAttributes = FontAttributes.Bold, CornerRadius = 10, HeightRequest = 44, FontSize = 14 };
         button.Clicked += (_, _) => action();
         stack.Add(button);
         return new Border { BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"), StrokeShape = new RoundRectangle { CornerRadius = 16 }, Padding = 15, Content = stack };
+    }
+
+    async Task ShowAboutAsync()
+    {
+        var aboutPage = new ContentPage { Title = "앱 정보", BackgroundColor = Color.FromArgb("#F4F7FB") };
+        var content = new VerticalStackLayout { Padding = new Thickness(28, 36), Spacing = 14, HorizontalOptions = LayoutOptions.Fill, VerticalOptions = LayoutOptions.Center };
+        content.Add(new Image { Source = "app_icon.png", WidthRequest = 112, HeightRequest = 112, Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center });
+        content.Add(new Label { Text = "이지부트", FontSize = 24, FontAttributes = FontAttributes.Bold, TextColor = navy, HorizontalTextAlignment = TextAlignment.Center });
+        content.Add(new Label { Text = "버전 0.01", FontSize = 15, TextColor = ink, HorizontalTextAlignment = TextAlignment.Center });
+        content.Add(new Label { Text = "개발일: 2026.12.05", FontSize = 13, TextColor = muted, HorizontalTextAlignment = TextAlignment.Center });
+        content.Add(new Label { Text = "Ryoo Jaesang & 최피디", FontSize = 13, TextColor = ink, HorizontalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, 8, 0, 8) });
+        var close = new Button { Text = "닫기", BackgroundColor = blue, TextColor = Colors.White, FontAttributes = FontAttributes.Bold, CornerRadius = 10, HeightRequest = 46 };
+        close.Clicked += async (_, _) => await Navigation.PopModalAsync();
+        content.Add(close);
+        aboutPage.Content = content;
+        await Navigation.PushModalAsync(new NavigationPage(aboutPage));
     }
 
     View SmallCard(string title, string count, string desc)
