@@ -1,3 +1,6 @@
+using Microsoft.Maui.Controls.Shapes;
+using EasyBoot.Diagnostics;
+
 namespace EasyBoot;
 
 public class MainPage : ContentPage
@@ -38,6 +41,19 @@ public class MainPage : ContentPage
         statusStack.Add(new Label { Text = "기본값으로 먼저 시작하고, 필요한 항목만 단계별로 설정합니다. 현재 화면은 인터페이스 시안이며 실제 네트워크 검색·부팅 기능은 아직 연결되지 않았습니다.", FontSize = 12, TextColor = muted, LineBreakMode = LineBreakMode.WordWrap });
         status.Content = statusStack;
         body.Add(status);
+
+        var logButton = new Button
+        {
+            Text = "오류 로그 GitHub 전송",
+            BackgroundColor = navy,
+            TextColor = Colors.White,
+            FontAttributes = FontAttributes.Bold,
+            CornerRadius = 10,
+            HeightRequest = 46,
+            FontSize = 14
+        };
+        logButton.Clicked += async (_, _) => await SendLogsAsync(logButton);
+        body.Add(logButton);
 
         var footer = new Label { Text = "Ryoo Jaesang & 최피디   ·   v0.01", FontSize = 11, TextColor = muted, HorizontalTextAlignment = TextAlignment.Center, Margin = new Thickness(0, 8, 0, 4) };
         body.Add(footer);
