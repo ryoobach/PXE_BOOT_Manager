@@ -36,7 +36,7 @@
 - Android 빌드: `dotnet publish src/EasyBoot/EasyBoot.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk`
 - Windows x64 빌드: `dotnet publish src/EasyBoot/EasyBoot.csproj -f net10.0-windows10.0.19041.0 -c Release -r win-x64 -p:WindowsPackageType=None`
 - 자동 빌드: `.github/workflows/build.yml` (GitHub Actions)
-- 앱 아이콘 원본: 저장소 루트 `icon.png`
+- 앱 아이콘 원본: `assets/branding/app-icon.png`
 - 테스트 명령: 프로젝트별 테스트 추가 전까지 실행 및 기본 화면 확인
 - 산출물: GitHub Actions artifacts
 
@@ -98,3 +98,13 @@
 - 인증 정보는 앱 소스에 하드코딩하지 않고 운영체제의 보안 저장소에 보관합니다.
 - 전송에 실패해도 로컬 원본 로그는 보존합니다.
 - 로그 전송 기능은 별도 테스트 항목으로 검증하며, 실제 전송 성공 전까지 완료로 표시하지 않습니다.
+
+## 11. Windows x64 포터블 패키지 및 폴더 정리
+- 저장소의 브랜딩 원본은 `assets/branding/`, 앱 소스는 `src/EasyBoot/`, 빌드/실행 문서는 `docs/` 또는 프로젝트 README에 배치한다. 저장소 루트에는 프로젝트 지침, 피드백, .github, assets, src 등 역할이 분명한 항목만 둔다.
+- Windows x64 배포물은 publish 폴더의 400여 개 런타임 파일을 삭제하거나 임의로 분리하지 않는다. WinUI/.NET 앱은 필요한 DLL과 리소스가 실행 파일과 함께 있어야 한다.
+- 대신 배포 ZIP 최상단에는 `00_이지부트_실행.cmd`, `실행방법.txt`, `Program/`만 두고, 실행 파일 및 종속 DLL/리소스 전체를 `Program/` 안에 모은다.
+- 사용자는 압축을 푼 뒤 최상단 실행 CMD 하나만 누르면 된다. 실행 CMD는 `Program/EasyBoot.exe`를 실행하며 Program 내부 파일을 이동·삭제하지 않도록 안내한다.
+- Windows x64는 .NET 런타임과 Windows App SDK 런타임을 모두 자체 포함한다. `dotnet publish --self-contained true -p:WindowsAppSDKSelfContained=true`로 배포하고, 산출물에 `coreclr.dll`이 포함됐는지 검사한다. 별도 .NET 또는 Windows App Runtime 다운로드를 사용자에게 요구하지 않는다.
+- 단일 EXE로 합치려고 하지 않는다. WinUI 3/Windows App SDK 네이티브 런타임 종속 파일은 별도 파일로 함께 배포해야 한다.
+- ZIP 파일과 SHA-256 체크섬을 함께 생성해 GitHub Actions artifact로 업로드한다. 빌드 로그와 앱 진단 로그는 실행 폴더를 오염시키지 않고 앱 전용 데이터 폴더에 둔다.
+- 정식 버전, 화면 표시 버전, 프로젝트 버전, ZIP 및 artifact 버전은 모두 일치시킨다.
