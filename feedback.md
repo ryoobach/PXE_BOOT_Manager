@@ -5,9 +5,9 @@
 ## 1. 프로젝트 기본 정보
 - 프로젝트: PXE Boot Manager
 - 저장소: https://github.com/ryoobach/PXE_BOOT_Manager
-- 상태: 첫 인터페이스 소스 및 자동 빌드 설정 등록
+- 상태: Windows x64 첫 정상 빌드 0.01 성공, v0.02 자체 포함 포터블 패키지 검증 중
 - 기술 스택: .NET MAUI / C# (Android 및 Windows x64 대상)
-- 최신 정상 버전: 아직 없음 (첫 빌드 대기)
+- 최신 정상 버전: 0.01 (GitHub Actions run 47431212861 성공)
 
 ## 2. 피드백 작성 원칙
 - 사용자가 보고한 현상과 개발자가 추정한 원인을 구분합니다.
@@ -253,3 +253,9 @@
 - 앱 정보창의 버전은 고정 문자열이 아니라 실제 앱 버전(AppInfo.Current.VersionString)을 표시하도록 변경.
 - 소스 커밋: 2c2ff15d3b2813cb359b1de73d12136cc5c257a2, 79903362b6312a535245e822cb2f79c20eefcf67
 - 빌드 및 실제 화면 크기 검증: 대기.
+
+## 19. 버전 표시 및 첫 정상 빌드 상태 정리 (2026-12-05)
+- v0.01 Windows x64 빌드는 GitHub Actions run [47431212861](https://github.com/ryoobach/PXE_BOOT_Manager/actions/runs/47431212861)에서 성공했고 artifact ID는 `15892504138`이다. 따라서 최신 정상 버전은 0.01이다.
+- v0.02는 다음 버전 후보이며, .NET/Windows App SDK 자체 포함 및 정돈된 ZIP 구조를 검증하는 중이다.
+- 앱 정보창은 고정 문자열 대신 `AppInfo.Current.VersionString`을 사용해 프로젝트 버전과 자동으로 일치시킨다.
+- 현재 Windows x64 우선 진행이며 Android는 별도 후속 빌드 경로로 분리한다.
