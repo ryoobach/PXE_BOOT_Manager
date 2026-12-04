@@ -95,6 +95,14 @@ public class MainPage : ContentPage
             var token = await GitHubLogUploader.GetSavedTokenAsync();
             if (string.IsNullOrWhiteSpace(token))
             {
+                var consent = await DisplayAlert(
+                    "공개 저장소 전송 안내",
+                    "현재 PXE_BOOT_Manager 저장소는 공개 저장소입니다. 전송된 로그 파일은 인터넷 사용자에게 공개될 수 있습니다. 로그에서는 IP·MAC·이메일·인증정보를 가리지만, 민감한 정보가 포함되지 않도록 확인해 주세요.",
+                    "계속",
+                    "취소");
+                if (!consent)
+                    return;
+
                 var entered = await DisplayPromptAsync(
                     "GitHub 로그 전송 설정",
                     "최초 1회 GitHub Fine-grained 토큰을 입력해 주세요. 저장소 ryoobach/PXE_BOOT_Manager의 Contents 권한을 Read and write로 설정해야 합니다. 토큰은 기기에 안전하게 저장되며 로그에는 기록하지 않습니다.",
