@@ -65,25 +65,11 @@ public class MainPage : ContentPage
         modeTabs.Add(directTab);
         modeTabs.Add(routerTab, 1);
 
-        var selectedIllustration = new Border
-        {
-            BackgroundColor = Colors.White,
-            Stroke = Color.FromArgb("#E0E8F1"),
-            StrokeShape = new RoundRectangle { CornerRadius = 14 },
-            Padding = new Thickness(12, 6),
-            Content = new Image
-            {
-                Source = "direct_connect.png", HeightRequest = 76, WidthRequest = 120,
-                Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center
-            }
-        };
-
         void SelectMode(bool direct)
         {
             directMode = direct;
             StyleModeTab(directTab, direct);
             StyleModeTab(routerTab, !direct);
-            ((Image)selectedIllustration.Content).Source = direct ? "direct_connect.png" : "router_ports.png";
             if (connectButton != null)
                 connectButton.Text = "연결 시작";
         }
@@ -91,7 +77,6 @@ public class MainPage : ContentPage
         directTab.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => SelectMode(true)) });
         routerTab.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => SelectMode(false)) });
         body.Add(modeTabs);
-        body.Add(selectedIllustration);
         SelectMode(true);
 
         body.Add(SectionTitle("설정"));
