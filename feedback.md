@@ -209,3 +209,21 @@
 - 프로젝트 파일에 MauiImage 리소스 등록.
 - 빌드 및 화면 렌더링 검증: GitHub Actions 결과 확인 필요.
 - 정식 버전: 0.01 유지 (성공 빌드 전).
+
+## 15. Windows x64 다운로드 폴더 정리 및 런타임 자체 포함 (2026-12-05)
+### 기존 v0.01 산출물 조사
+- 성공 빌드: run [47431212861](https://github.com/ryoobach/PXE_BOOT_Manager/actions/runs/47431212861), artifact ID `15892504138`.
+- 기존 ZIP을 직접 확인한 결과, publish 파일 422개가 압축 해제 후 최상위에 한꺼번에 풀리는 구조였다. 전체 압축 해제 크기는 약 178 MB였다.
+- `EasyBoot.runtimeconfig.json`에 `Microsoft.NETCore.App 10.0.0` framework dependency가 명시되어 있었다. 즉, v0.01은 .NET 10 런타임이 설치되지 않은 PC에서 런타임 설치/다운로드를 요구할 수 있는 framework-dependent 패키지였다.
+- WinUI/Windows App SDK 네이티브 종속 파일은 단일 EXE로 합치거나 삭제하면 안 된다. 필요한 파일은 유지하되 폴더 구조로 정리한다.
+### v0.02 변경
+- 아이콘 원본을 저장소 루트에서 `assets/branding/app-icon.png`로 이동하고 MAUI 프로젝트 참조를 변경했다.
+- 버전을 `0.02`로 올렸다. 기존 0.01 빌드 성공 이후의 다음 후보 버전이다.
+- .NET 런타임을 `--self-contained true`, Windows App SDK 런타임을 `WindowsAppSDKSelfContained=true`로 자체 포함하도록 빌드한다.
+- ZIP 최상단에는 `00_이지부트_실행.cmd`, `실행방법.txt`, `Program/` 폴더만 배치한다. 422개 이상의 실행 종속 파일은 모두 Program 안에 둔다.
+- 실행 CMD는 `Program/EasyBoot.exe`를 실행한다. 앱 로그는 기존대로 앱 전용 데이터 영역의 `Logs/`에 저장해 실행 폴더를 어지럽히지 않는다.
+- 산출물은 `EasyBoot-Windows-x64-v0.02.zip` 및 SHA-256 파일이다. GitHub Actions artifact도 버전 0.02로 맞춘다.
+### 빌드 검증 대기
+- .NET 자체 포함 확인: publish 및 ZIP 안에 `Program/coreclr.dll` 존재 여부를 검사한다.
+- Windows App SDK 자체 포함 여부와 MAUI 앱 실행은 Windows x64 패키지에서 별도 검증한다.
+- 사용 PC에서 별도 런타임 설치 없이 실행되는지 확인하기 전에는 무조건 실행된다고 단정하지 않는다.
