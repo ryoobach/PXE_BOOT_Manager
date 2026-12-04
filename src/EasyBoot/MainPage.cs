@@ -18,7 +18,7 @@ public class MainPage : ContentPage
         BackgroundColor = Color.FromArgb("#F4F7FB");
 
         var header = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 12 };
-        var mark = new Border { WidthRequest = 52, HeightRequest = 52, BackgroundColor = Colors.White, Stroke = Color.FromArgb("#DCE6F2"), StrokeShape = new RoundRectangle { CornerRadius = 14 }, Content = new Label { Text = "EB", FontSize = 22, FontAttributes = FontAttributes.Bold, TextColor = blue, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center } };
+        var mark = new Border { WidthRequest = 58, HeightRequest = 58, BackgroundColor = Colors.White, Stroke = Color.FromArgb("#DCE6F2"), StrokeShape = new RoundRectangle { CornerRadius = 14 }, Padding = 4, Content = new Image { Source = "app_icon.png", Aspect = Aspect.AspectFit } };
         var heading = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
         heading.Add(new Label { Text = "이지부트", FontSize = 25, FontAttributes = FontAttributes.Bold, TextColor = navy });
         heading.Add(new Label { Text = "복잡한 설정 없이, 간편하게 네트워크 부팅", FontSize = 12, TextColor = muted });
@@ -63,8 +63,8 @@ public class MainPage : ContentPage
 
             modePanel.Children.Clear();
             modePanel.Children.Add(direct
-                ? ModeCard("⚡", "다이렉트 연결", "공유기 없이 서버와 클라이언트를 직접 연결합니다.", "직접 연결 시작", () => SetStatus("다이렉트 연결 환경을 선택했습니다."))
-                : ModeCard("⌂", "공유기 연결", "같은 공유기에 연결된 서버와 여러 클라이언트를 관리합니다.", "공유기 환경 시작", () => SetStatus("공유기 연결 환경을 선택했습니다.")));
+                ? ModeCard("direct_connect.png", "다이렉트 연결", "RJ45 랜 케이블 커넥터 두 개를 서로 직접 연결합니다.", "직접 연결 시작", () => SetStatus("다이렉트 연결 환경을 선택했습니다."))
+                : ModeCard("router_ports.png", "공유기 연결", "공유기 앞면의 LAN 포트에 서버와 여러 클라이언트를 연결합니다.", "공유기 환경 시작", () => SetStatus("공유기 연결 환경을 선택했습니다.")));
         }
 
         directTab.Clicked += (_, _) => SelectMode(true);
@@ -109,11 +109,11 @@ public class MainPage : ContentPage
 
     View SectionTitle(string text) => new Label { Text = text, FontSize = 16, FontAttributes = FontAttributes.Bold, TextColor = ink, Margin = new Thickness(2, 4, 0, 0) };
 
-    View ModeCard(string symbol, string title, string description, string buttonText, Action action)
+    View ModeCard(string iconFile, string title, string description, string buttonText, Action action)
     {
         var stack = new VerticalStackLayout { Spacing = 9 };
         var top = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star) }, ColumnSpacing = 10 };
-        top.Add(new Border { WidthRequest = 42, HeightRequest = 42, BackgroundColor = pale, StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 12 }, Content = new Label { Text = symbol, FontSize = 23, TextColor = blue, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center } });
+        top.Add(new Border { WidthRequest = 76, HeightRequest = 66, BackgroundColor = pale, StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 12 }, Padding = 5, Content = new Image { Source = iconFile, Aspect = Aspect.AspectFit } });
         var texts = new VerticalStackLayout { Spacing = 3, VerticalOptions = LayoutOptions.Center };
         texts.Add(new Label { Text = title, FontSize = 17, FontAttributes = FontAttributes.Bold, TextColor = navy });
         texts.Add(new Label { Text = description, FontSize = 12, TextColor = muted, LineBreakMode = LineBreakMode.WordWrap });
