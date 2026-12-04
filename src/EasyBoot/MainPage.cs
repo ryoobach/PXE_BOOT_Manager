@@ -79,7 +79,7 @@ public class MainPage : ContentPage
         body.Add(modeTabs);
         SelectMode(true);
 
-        // 서버와 클라이언트를 각각 선택하고, 클라이언트별 연결 서버를 지정하는 화면
+        // 서버와 클라이언트별 선택 및 개별 연결/해제 조작 영역
         body.Add(SectionTitle("서버"));
         var serverList = new VerticalStackLayout { Spacing = 8 };
         foreach (var serverName in new[] { "S1", "S2" })
@@ -87,14 +87,40 @@ public class MainPage : ContentPage
             var serverCheck = new CheckBox { IsChecked = true, Color = blue, VerticalOptions = LayoutOptions.Center };
             var serverLabel = new Label
             {
-                Text = serverName, FontSize = 15, FontAttributes = FontAttributes.Bold,
-                TextColor = ink, VerticalOptions = LayoutOptions.Center
+                Text = serverName, FontSize = 14, FontAttributes = FontAttributes.Bold,
+                TextColor = ink, WidthRequest = 34, VerticalOptions = LayoutOptions.Center
             };
+            var serverState = new Label
+            {
+                Text = "대기", FontSize = 11, TextColor = muted,
+                HorizontalTextAlignment = TextAlignment.Center, VerticalOptions = LayoutOptions.Center
+            };
+            var serverConnect = CreateRowActionButton("연결", blue);
+            var serverDisconnect = CreateRowActionButton("연결 해제", Color.FromArgb("#64748B"));
+            serverConnect.Clicked += async (_, _) => await SetStatus($"{serverName} 서버 연결 버튼을 선택했습니다.");
+            serverDisconnect.Clicked += async (_, _) => await SetStatus($"{serverName} 서버 연결 해제 버튼을 선택했습니다.");
+            var row = new Grid
+            {
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Auto)
+                },
+                ColumnSpacing = 6
+            };
+            row.Add(serverCheck);
+            row.Add(serverLabel, 1);
+            row.Add(serverState, 2);
+            row.Add(serverConnect, 3);
+            row.Add(serverDisconnect, 4);
             serverList.Add(new Border
             {
                 BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"),
-                StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(10, 4),
-                Content = new HorizontalStackLayout { Spacing = 10, Children = { serverCheck, serverLabel } }
+                StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(8, 4),
+                Content = row
             });
         }
         body.Add(serverList);
@@ -106,33 +132,48 @@ public class MainPage : ContentPage
             var clientCheck = new CheckBox { IsChecked = true, Color = blue, VerticalOptions = LayoutOptions.Center };
             var clientLabel = new Label
             {
-                Text = clientName, FontSize = 14, FontAttributes = FontAttributes.Bold,
-                TextColor = ink, WidthRequest = 42, VerticalOptions = LayoutOptions.Center
+                Text = clientName, FontSize = 13, FontAttributes = FontAttributes.Bold,
+                TextColor = ink, WidthRequest = 30, VerticalOptions = LayoutOptions.Center
             };
             var serverPicker = new Picker
             {
-                Title = "연결할 서버",
+                Title = "서버",
                 ItemsSource = new List<string> { "S1", "S2" },
                 SelectedItem = clientName is "C1" or "C2" ? "S1" : "S2",
-                FontSize = 13, WidthRequest = 150, VerticalOptions = LayoutOptions.Center
+                FontSize = 12, WidthRequest = 112, VerticalOptions = LayoutOptions.Center
             };
+            var clientState = new Label
+            {
+                Text = "대기", FontSize = 11, TextColor = muted,
+                HorizontalTextAlignment = TextAlignment.Center, VerticalOptions = LayoutOptions.Center
+            };
+            var clientConnect = CreateRowActionButton("연결", blue);
+            var clientDisconnect = CreateRowActionButton("연결 해제", Color.FromArgb("#64748B"));
+            clientConnect.Clicked += async (_, _) => await SetStatus($"{clientName} 클라이언트 연결 버튼을 선택했습니다. 지정 서버: {serverPicker.SelectedItem}");
+            clientDisconnect.Clicked += async (_, _) => await SetStatus($"{clientName} 클라이언트 연결 해제 버튼을 선택했습니다.");
             var row = new Grid
             {
                 ColumnDefinitions =
                 {
                     new ColumnDefinition(GridLength.Auto),
                     new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Star)
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto),
+                    new ColumnDefinition(GridLength.Auto)
                 },
-                ColumnSpacing = 8
+                ColumnSpacing = 5
             };
             row.Add(clientCheck);
             row.Add(clientLabel, 1);
             row.Add(serverPicker, 2);
+            row.Add(clientState, 3);
+            row.Add(clientConnect, 4);
+            row.Add(clientDisconnect, 5);
             clientList.Add(new Border
             {
                 BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"),
-                StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(8, 2),
+                StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(6, 2),
                 Content = row
             });
         }
@@ -160,6 +201,15 @@ public class MainPage : ContentPage
 
         Content = new ScrollView { Content = body };
     }
+
+    Button CreateRowActionButton(string title, Color color) => new()
+    {
+        Text = title, FontSize = 10, FontAttributes = FontAttributes.Bold,
+        TextColor = Colors.White, BackgroundColor = color,
+        Padding = new Thickness(5, 0), WidthRequest = title == "연결 해제" ? 72 : 54,
+        HeightRequest = 32, CornerRadius = 7,
+        VerticalOptions = LayoutOptions.Center
+    };
 
     Border CreateModeTab(string image, string title)
     {
