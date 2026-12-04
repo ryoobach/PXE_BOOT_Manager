@@ -165,3 +165,15 @@
 4. 버튼 재클릭 시 추가 인증 입력 없이 GitHub 업로드
 5. 저장소 `Logs/Incoming/` 파일 생성 확인
 6. 토큰/비밀번호가 로그에 남지 않는지 확인
+
+
+## 13. 2026-12-04 21:10 빌드 실패 원인 및 수정
+- 최신 실행 #18 (run ID 47424532998) 실패 원인 확인.
+- MAUI Windows workload 설치는 성공.
+- 실제 컴파일 오류:
+  - CS0101: EasyBoot.WinUI 네임스페이스에 Program 중복 정의
+  - CS0111: Program.Main(string[]) 중복 정의
+- 원인: Windows MAUI 빌드가 생성하는 시작 코드와 수동 추가한 `Platforms/Windows/Program.cs`가 충돌.
+- 조치: 수동 `Program.cs` 제거 커밋 `ba85c310328c7ea0acefd13a62e4ffdf3f9dce8a`.
+- 다음 확인: Windows x64 빌드에서 시작점 오류가 사라지는지 확인. 이후 발생하는 실제 컴파일 오류를 한 번에 수정.
+- 빌드 성공 전까지 버전 0.01 유지.
