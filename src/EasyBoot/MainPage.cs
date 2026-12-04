@@ -87,6 +87,62 @@ public class MainPage : ContentPage
         return new Border { BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"), StrokeShape = new RoundRectangle { CornerRadius = 14 }, Padding = 14, Content = stack };
     }
 
+    async Task<string?> PromptForGitHubTokenAsync()
+    {
+        var completion = new TaskCompletionSource<string?>();
+        var tokenEntry = new Entry
+        {
+            Placeholder = "GitHub Fine-grained 토큰",
+            IsPassword = true,
+            ClearButtonVisibility = ClearButtonVisibility.WhileEditing
+        };
+        var saveButton = new Button { Text = "저장", BackgroundColor = blue, TextColor = Colors.White };
+        var cancelButton = new Button { Text = "취소" };
+        var prompt = new ContentPage
+        {
+            Title = "GitHub 로그 전송 설정",
+            BackgroundColor = Color.FromArgb("#F4F7FB"),
+            Content = new VerticalStackLayout
+            {
+                Padding = 24,
+                Spacing = 16,
+                Children =
+                {
+                    new Label
+                    {
+                        Text = "최초 1회 GitHub Fine-grained 토큰을 입력해 주세요. 저장소 ryoobach/PXE_BOOT_Manager의 Contents 권한을 Read and write로 설정해야 합니다. 토큰은 화면에 가려져 입력되며 기기의 보안 저장소에 보관됩니다.",
+                        TextColor = ink,
+                        LineBreakMode = LineBreakMode.WordWrap
+                    },
+                    tokenEntry,
+                    new HorizontalStackLayout
+                    {
+                        Spacing = 12,
+                        Children = { saveButton, cancelButton }
+                    }
+                }
+            }
+        };
+        saveButton.Clicked += async (_, _) =>
+        {
+            var value = tokenEntry.Text?.Trim();
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                await prompt.DisplayAlert("입력 필요", "GitHub 토큰을 입력해 주세요.", "확인");
+                return;
+            }
+            await Navigation.PopModalAsync();
+            completion.TrySetResult(value);
+        };
+        cancelButton.Clicked += async (_, _) =>
+        {
+            await Navigation.PopModalAsync();
+            completion.TrySetResult(null);
+        };
+        await Navigation.PushModalAsync(new NavigationPage(prompt));
+        return await completion.Task;
+    }
+
     async Task SendLogsAsync(Button button)
     {
         try
@@ -103,16 +159,7 @@ public class MainPage : ContentPage
                 if (!consent)
                     return;
 
-                var entered = await DisplayPromptAsync(
-                    "GitHub 로그 전송 설정",
-                    "최초 1회 GitHub Fine-grained 토큰을 입력해 주세요. 저장소 ryoobach/PXE_BOOT_Manager의 Contents 권한을 Read and write로 설정해야 합니다. 토큰은 기기에 안전하게 저장되며 로그에는 기록하지 않습니다.",
-                    "저장",
-                    "취소",
-                    "GitHub 토큰",
-                    200,
-                    Keyboard.Default,
-                    "",
-                    true);
+                var entered = await PromptForGitHubTokenAsync();
                 if (string.IsNullOrWhiteSpace(entered))
                     return;
                 await GitHubLogUploader.SaveTokenAsync(entered);
