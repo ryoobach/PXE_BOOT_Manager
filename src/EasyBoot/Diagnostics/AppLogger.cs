@@ -71,6 +71,10 @@ public static class AppLogger
         value = Regex.Replace(value, @"(?i)(bearer\s+)[^\s]+", "$1[REDACTED]");
         value = Regex.Replace(value, @"(?i)(gh[pousr]_[A-Za-z0-9_]{20,})", "[REDACTED_TOKEN]");
         value = Regex.Replace(value, @"(?i)(password|token|secret|authorization)\s*[:=]\s*[^\s,;]+", "$1=[REDACTED]");
+        value = Regex.Replace(value, @"\b(?:\d{1,3}\.){3}\d{1,3}\b", "[IP]");
+        value = Regex.Replace(value, @"(?i)\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b", "[MAC]");
+        value = Regex.Replace(value, @"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", "[EMAIL]", RegexOptions.IgnoreCase);
+        value = Regex.Replace(value, @"(?i)C:\\Users\\[^\\]+", @"C:\Users\[USER]");
         return value;
     }
 }
