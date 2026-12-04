@@ -127,3 +127,18 @@
 3. 서버/클라이언트 자동 탐색
 4. DHCP 및 PXE 설정을 기본값 중심으로 구성
 5. BIOS/UEFI 및 실제 부팅 흐름 검증
+
+
+## 11. 빌드 이력 추가 (2026-12-05)
+
+### 첫 시도: Windows x64 + Android
+- 빌드 식별자: GitHub Actions run 47420730649
+- 정식 버전: 0.01 유지 (실패로 버전 증가 없음)
+- 소스 커밋: 06154b1490510995d2ded19c770ab87cb36d98c2
+- 빌드 결과: 실패 (Windows x64 및 Android 모두 실패)
+- Windows x64 오류: NU1102 - Microsoft.NETCore.App.Runtime.Mono.win-x64 10.0.15 패키지를 NuGet에서 찾지 못함
+- 추가 경고: MA002 - .NET MAUI Controls 패키지 참조 누락
+- 조치: Microsoft.Maui.Controls 10.0.110 명시적 참조 추가, Windows x64 빌드 시 TargetFrameworks를 Windows 단일 대상으로 제한
+- 사용자 요청: 빌드 시간 절약을 위해 Windows x64만 빌드
+- 후속 빌드: Windows x64 전용 워크플로로 재시도 중
+- 테스트 및 산출물: 아직 없음
