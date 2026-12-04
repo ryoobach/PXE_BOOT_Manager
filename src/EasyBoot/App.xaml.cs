@@ -13,6 +13,12 @@ public partial class App : Application
         {
             BarBackgroundColor = Color.FromArgb("#14263D"),
             BarTextColor = Colors.White
-        });
+        })
+        {
+            Width = 640,
+            Height = 480,
+            MinimumWidth = 560,
+            MinimumHeight = 420
+        };
     }
 }
