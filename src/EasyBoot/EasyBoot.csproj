@@ -9,8 +9,8 @@
     <Nullable>enable</Nullable>
     <ApplicationTitle>Easy PXE Boot</ApplicationTitle>
     <ApplicationId>com.ryoojaesang.easyboot</ApplicationId>
-    <ApplicationDisplayVersion>0.03</ApplicationDisplayVersion>
-    <ApplicationVersion>3</ApplicationVersion>
+    <ApplicationDisplayVersion>0.04</ApplicationDisplayVersion>
+    <ApplicationVersion>4</ApplicationVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</SupportedOSPlatformVersion>
   </PropertyGroup>
@@ -19,9 +19,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
-    <MauiIcon Include="../../assets/branding/app-icon.png" Link="app_icon.png" />
+    <MauiIcon Include="../../assets/branding/png/app-icon.png" Link="app_icon.png" />
     <MauiImage Include="../../assets/branding/app-icon.png" Link="app_icon_image.png" />
-    <MauiImage Include="Resources/Images/direct_connect.svg" />
-    <MauiImage Include="Resources/Images/router_ports.svg" />
+    <MauiImage Include="Resources/Images/svg/direct_connect.svg" />
+    <MauiImage Include="Resources/Images/svg/router_ports.svg" />
   </ItemGroup>
 </Project>
