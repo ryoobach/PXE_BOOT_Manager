@@ -15,6 +15,7 @@ public class MainPage : ContentPage
     Button? connectButton;
     Label? selectedBootImageLabel;
     Label? directHelp;
+    Border? directHelpCard;
 
     public MainPage()
     {
@@ -79,8 +80,8 @@ public class MainPage : ContentPage
             routerPanel.IsVisible = !direct;
             if (connectButton != null)
                 connectButton.Text = "연결 시작";
-            if (directHelp?.Parent is Border helpBorder)
-                helpBorder.IsVisible = direct;
+            if (directHelpCard != null)
+                directHelpCard.IsVisible = direct;
         }
 
         directTab.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => SelectMode(true)) });
@@ -308,8 +309,7 @@ public class MainPage : ContentPage
             await SetStatus($"{mode} 환경을 선택했습니다.");
         };
         body.Add(connectButton);
-        if (directHelp != null) body.Add(new Border
-        {
+        if (directHelp != null)\n        {\n            directHelpCard = new Border\n            {
             BackgroundColor = Color.FromArgb("#EEF4FB"),
             Stroke = Color.FromArgb("#D8E5F4"),
             StrokeShape = new RoundRectangle { CornerRadius = 11 },
@@ -322,10 +322,7 @@ public class MainPage : ContentPage
                     new Label { Text = "다이렉트 연결 자동 설정 도움말", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = navy },
                     directHelp
                 }
-            }
-        });
-
-        Content = new ScrollView { Content = body };
+            };\n            body.Add(directHelpCard);\n        }\n\n        Content = new ScrollView { Content = body };
     }
 
     Button CreateRowActionButton(string title, Color color) => new()
