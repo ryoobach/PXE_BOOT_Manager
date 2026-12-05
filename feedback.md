@@ -347,3 +347,13 @@
 - Windows 포터블 ZIP은 기존 `Program/` 단일 프로그램 폴더 구조를 유지한다. .NET/WinUI 네이티브 DLL은 실행 파일과 같은 디렉터리가 필요한 경우가 있어 별도 DLL 하위 폴더로 이동하지 않는다. 언어별 위성 어셈블리 폴더도 런타임 탐색 경로를 유지한다.
 - 후보 버전: 0.04 (v0.03 성공 이후). 성공 빌드 및 실행 화면 확인 전까지 완료 처리하지 않는다.
 - 실제 네트워크 연결 기능은 아직 미구현이며, 화면 전환만 구현한 단계임을 명시한다.
+
+
+## 2026-12-05 — Windows x64 빌드 #51 실패 원인 및 v0.04 리소스 경로 수정
+- 실행: GitHub Actions run 47469584616 (#51), 소스 커밋 b997811f52bdd6d367b61f913fdf41efb0e75bca
+- 결과: Windows x64 publish 단계 실패. 패키징 및 artifact 업로드는 실행되지 않음.
+- 저장소 트리 확인: PNG 원본은 `assets/branding/png/app-icon.png`에만 존재하고, 기존 평면 경로 `assets/branding/app-icon.png`는 제거된 상태.
+- 원인 확인: `EasyBoot.csproj`의 `MauiImage` 참조 한 곳이 이전 경로 `../../assets/branding/app-icon.png`를 계속 가리키고 있었음. `MauiIcon`은 이미 새 경로를 사용하고 있었음.
+- 조치: `MauiImage`도 `../../assets/branding/png/app-icon.png`를 참조하도록 수정. `MauiIcon`과 출력 논리 이름은 각각 `app_icon.png`, `app_icon_image.png`로 분리해 중복 출력명 방지.
+- 정식 버전: v0.04 후보 유지. 빌드 성공 전 버전 증가 없음.
+- 다음 검증: Windows x64 self-contained publish, ZIP 구조, `Program/coreclr.dll`, SHA-256 및 artifact 업로드 확인.
