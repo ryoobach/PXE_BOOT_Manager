@@ -190,105 +190,108 @@ public class MainPage : ContentPage
             LineBreakMode = LineBreakMode.WordWrap
         };
 
-        // 공유기 환경에서는 여러 서버와 클라이언트를 개별 관리한다.
-        routerPanel.Add(SectionTitle("서버"));
-        var serverList = new VerticalStackLayout { Spacing = 8 };
+        // 공유기 연결: 서버 설정은 자동 구성 중심으로 최소화하고,
+        // 각 클라이언트에 사용할 서버와 부팅 이미지만 지정한다.
+        routerPanel.Add(new Label
+        {
+            Text = "서버",
+            FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = ink
+        });
+        var serverSummary = new Grid
+        {
+            ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) },
+            ColumnSpacing = 10
+        };
         foreach (var serverName in new[] { "S1", "S2" })
         {
-            var serverCheck = new CheckBox { IsChecked = true, Color = blue, VerticalOptions = LayoutOptions.Center };
-            var serverLabel = new Label
+            serverSummary.Add(new Border
             {
-                Text = serverName, FontSize = 14, FontAttributes = FontAttributes.Bold,
-                TextColor = ink, WidthRequest = 34, VerticalOptions = LayoutOptions.Center
-            };
-            var serverState = new Label
-            {
-                Text = "대기", FontSize = 11, TextColor = muted,
-                HorizontalTextAlignment = TextAlignment.Center, VerticalOptions = LayoutOptions.Center
-            };
-            var serverConnect = CreateRowActionButton("연결", blue);
-            var serverDisconnect = CreateRowActionButton("연결 해제", Color.FromArgb("#64748B"));
-            serverConnect.Clicked += async (_, _) => await SetStatus($"{serverName} 서버 연결 버튼을 선택했습니다.");
-            serverDisconnect.Clicked += async (_, _) => await SetStatus($"{serverName} 서버 연결 해제 버튼을 선택했습니다.");
-            var row = new Grid
-            {
-                ColumnDefinitions =
+                BackgroundColor = Colors.White,
+                Stroke = Color.FromArgb("#E0E8F1"),
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                Padding = new Thickness(12, 10),
+                Content = new VerticalStackLayout
                 {
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Star),
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Auto)
-                },
-                ColumnSpacing = 6
-            };
-            row.Add(serverCheck);
-            row.Add(serverLabel, 1);
-            row.Add(serverState, 2);
-            row.Add(serverConnect, 3);
-            row.Add(serverDisconnect, 4);
-            serverList.Add(new Border
-            {
-                BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"),
-                StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(8, 4),
-                Content = row
-            });
+                    Spacing = 4,
+                    Children =
+                    {
+                        new Label { Text = serverName, FontSize = 16, FontAttributes = FontAttributes.Bold, TextColor = navy },
+                        new Label { Text = "네트워크 자동 검색", FontSize = 11, TextColor = muted }
+                    }
+                }
+            }, serverName == "S1" ? 0 : 1);
         }
-        routerPanel.Add(serverList);
-
-        routerPanel.Add(SectionTitle("클라이언트"));
-        var clientList = new VerticalStackLayout { Spacing = 8 };
-        foreach (var clientName in new[] { "C1", "C2", "C3", "C4" })
+        routerPanel.Add(serverSummary);
+        routerPanel.Add(new Label
         {
-            var clientCheck = new CheckBox { IsChecked = true, Color = blue, VerticalOptions = LayoutOptions.Center };
+            Text = "클라이언트별 연결 설정",
+            FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = ink,
+            Margin = new Thickness(0, 4, 0, 0)
+        });
+        routerPanel.Add(new Label
+        {
+            Text = "각 PC가 사용할 서버와 부팅 이미지를 선택하세요.",
+            FontSize = 12, TextColor = muted
+        });
+
+        var clientList = new VerticalStackLayout { Spacing = 8 };
+        var clientDefaults = new[]
+        {
+            (Name: "C1", Server: "S2", Image: "boot1"),
+            (Name: "C2", Server: "S1", Image: "boot2"),
+            (Name: "C3", Server: "S2", Image: "boot3"),
+            (Name: "C4", Server: "S1", Image: "boot4")
+        };
+        foreach (var client in clientDefaults)
+        {
             var clientLabel = new Label
             {
-                Text = clientName, FontSize = 13, FontAttributes = FontAttributes.Bold,
-                TextColor = ink, WidthRequest = 30, VerticalOptions = LayoutOptions.Center
+                Text = client.Name, FontSize = 14, FontAttributes = FontAttributes.Bold,
+                TextColor = navy, VerticalOptions = LayoutOptions.Center
             };
             var serverPicker = new Picker
             {
                 Title = "서버",
                 ItemsSource = new List<string> { "S1", "S2" },
-                SelectedItem = clientName is "C1" or "C2" ? "S1" : "S2",
+                SelectedItem = client.Server,
+                FontSize = 12, WidthRequest = 88, VerticalOptions = LayoutOptions.Center
+            };
+            var bootPicker = new Picker
+            {
+                Title = "부트 이미지",
+                ItemsSource = new List<string> { "boot1", "boot2", "boot3", "boot4" },
+                SelectedItem = client.Image,
                 FontSize = 12, WidthRequest = 112, VerticalOptions = LayoutOptions.Center
             };
-            var clientState = new Label
-            {
-                Text = "대기", FontSize = 11, TextColor = muted,
-                HorizontalTextAlignment = TextAlignment.Center, VerticalOptions = LayoutOptions.Center
-            };
-            var clientConnect = CreateRowActionButton("연결", blue);
-            var clientDisconnect = CreateRowActionButton("연결 해제", Color.FromArgb("#64748B"));
-            clientConnect.Clicked += async (_, _) => await SetStatus($"{clientName} 클라이언트 연결 버튼을 선택했습니다. 지정 서버: {serverPicker.SelectedItem}");
-            clientDisconnect.Clicked += async (_, _) => await SetStatus($"{clientName} 클라이언트 연결 해제 버튼을 선택했습니다.");
             var row = new Grid
             {
                 ColumnDefinitions =
                 {
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Star),
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(GridLength.Auto)
+                    new ColumnDefinition(new GridLength(0.55, GridUnitType.Star)),
+                    new ColumnDefinition(new GridLength(1, GridUnitType.Star)),
+                    new ColumnDefinition(new GridLength(1.35, GridUnitType.Star))
                 },
-                ColumnSpacing = 5
+                ColumnSpacing = 8
             };
-            row.Add(clientCheck);
-            row.Add(clientLabel, 1);
-            row.Add(serverPicker, 2);
-            row.Add(clientState, 3);
-            row.Add(clientConnect, 4);
-            row.Add(clientDisconnect, 5);
+            row.Add(clientLabel);
+            row.Add(serverPicker, 1);
+            row.Add(bootPicker, 2);
             clientList.Add(new Border
             {
-                BackgroundColor = Colors.White, Stroke = Color.FromArgb("#E0E8F1"),
-                StrokeShape = new RoundRectangle { CornerRadius = 10 }, Padding = new Thickness(6, 2),
+                BackgroundColor = Colors.White,
+                Stroke = Color.FromArgb("#E0E8F1"),
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                Padding = new Thickness(10, 3),
                 Content = row
             });
         }
         routerPanel.Add(clientList);
+        routerPanel.Add(new Label
+        {
+            Text = "서버의 네트워크와 부팅 서비스는 자동으로 확인하고, 클라이언트별 선택 내용에 따라 연결하도록 구성하는 방식입니다.",
+            FontSize = 11, TextColor = muted,
+            LineBreakMode = LineBreakMode.WordWrap
+        });
 
         var logButton = new Button
         {
