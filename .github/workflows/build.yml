@@ -42,31 +42,31 @@ jobs:
           if (!(Test-Path (Join-Path $publish 'EasyBoot.exe'))) { throw 'EasyBoot.exe is missing from publish output.' }
           if (!(Test-Path (Join-Path $publish 'coreclr.dll'))) { throw '.NET runtime is not self-contained: coreclr.dll is missing.' }
           $dist = Join-Path $PWD 'dist'
-          $packageRoot = Join-Path $dist 'EasyBoot-Windows-x64-v0.04'
-          $program = Join-Path $packageRoot 'Program'
+          $packageRoot = Join-Path $dist 'EasyBoot-Windows-x64-v0.05'
+          $program = Join-Path $packageRoot 'EasyBoot'
           New-Item -ItemType Directory -Force $program | Out-Null
           Copy-Item -Path (Join-Path $publish '*') -Destination $program -Recurse -Force
 
           @'
           @echo off
           setlocal
-          set "APP=%~dp0Program\EasyBoot.exe"
+          set "APP=%~dp0EasyBoot\EasyBoot.exe"
           if not exist "%APP%" (
             echo EasyBoot.exe 파일을 찾을 수 없습니다.
-            echo 압축을 풀 때 Program 폴더 구조를 유지해 주세요.
+            echo 압축을 풀 때 EasyBoot 폴더 구조를 유지해 주세요.
             pause
             exit /b 1
           )
-          start "" /D "%~dp0Program" "%APP%"
+          start "" /D "%~dp0EasyBoot" "%APP%"
           exit /b 0
           '@ | Set-Content -Path (Join-Path $packageRoot '00_이지부트_실행.cmd') -Encoding ASCII
 
           @'
-          이지부트 Windows x64 포터블 실행 패키지 v0.04
+          이지부트 Windows x64 포터블 실행 패키지 v0.05
 
           1. 이 ZIP 전체를 원하는 위치에 압축 해제합니다.
           2. 최상위 폴더의 00_이지부트_실행.cmd를 두 번 클릭합니다.
-          3. Program 폴더 안의 EasyBoot.exe와 DLL/런타임 파일은 함께 있어야 합니다. 파일을 따로 옮기거나 삭제하지 마세요.
+          3. EasyBoot 폴더 안의 EasyBoot.exe와 DLL/런타임 파일은 함께 있어야 합니다. 파일을 따로 옮기거나 삭제하지 마세요.
 
           .NET 런타임과 Windows App SDK 런타임을 프로그램 폴더에 자체 포함한 패키지입니다.
           별도 .NET 또는 Windows App Runtime 설치/다운로드 없이 실행하도록 구성했습니다.
@@ -75,24 +75,24 @@ jobs:
           현재 버전은 화면 흐름 확인용 인터페이스입니다. 실제 DHCP/PXE/TFTP/HTTP 네트워크 부팅 기능은 아직 연결되지 않았습니다.
           '@ | Set-Content -Path (Join-Path $packageRoot '실행방법.txt') -Encoding UTF8
 
-          $zip = Join-Path $dist 'EasyBoot-Windows-x64-v0.04.zip'
+          $zip = Join-Path $dist 'EasyBoot-Windows-x64-v0.05.zip'
           if (Test-Path $zip) { Remove-Item $zip -Force }
           [System.IO.Compression.ZipFile]::CreateFromDirectory($packageRoot, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          [System.IO.File]::WriteAllText($zip + '.sha256', "$hash  EasyBoot-Windows-x64-v0.04.zip`n", [System.Text.Encoding]::ASCII)
+          [System.IO.File]::WriteAllText($zip + '.sha256', "$hash  EasyBoot-Windows-x64-v0.05.zip`n", [System.Text.Encoding]::ASCII)
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
           try {
             $names = @($archive.Entries | ForEach-Object FullName)
-            if ($names -notcontains '00_이지부트_실행.cmd' -or $names -notcontains 'Program/EasyBoot.exe') { throw 'Portable ZIP folder structure is incomplete.' }
-            if ($names -notcontains 'Program/coreclr.dll') { throw 'Portable ZIP does not contain the .NET runtime.' }
+            if ($names -notcontains '00_이지부트_실행.cmd' -or $names -notcontains 'EasyBoot/EasyBoot.exe') { throw 'Portable ZIP folder structure is incomplete.' }
+            if ($names -notcontains 'EasyBoot/coreclr.dll') { throw 'Portable ZIP does not contain the .NET runtime.' }
           } finally { $archive.Dispose() }
           Write-Host "Package ready: $zip"
           Write-Host "SHA-256: $hash"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: EasyBoot-Windows-x64-v0.04
+          name: EasyBoot-Windows-x64-v0.05
           path: |
-            dist/EasyBoot-Windows-x64-v0.04.zip
-            dist/EasyBoot-Windows-x64-v0.04.zip.sha256
+            dist/EasyBoot-Windows-x64-v0.05.zip
+            dist/EasyBoot-Windows-x64-v0.05.zip.sha256
           if-no-files-found: error
