@@ -13,6 +13,8 @@ public class MainPage : ContentPage
     readonly VerticalStackLayout body = new() { Spacing = 16, Padding = new Thickness(22, 20) };
     bool directMode = true;
     Button? connectButton;
+    Label? selectedBootImageLabel;
+    Label? directHelp;
 
     public MainPage()
     {
@@ -77,6 +79,8 @@ public class MainPage : ContentPage
             routerPanel.IsVisible = !direct;
             if (connectButton != null)
                 connectButton.Text = "연결 시작";
+            if (directHelp?.Parent is Border helpBorder)
+                helpBorder.IsVisible = direct;
         }
 
         directTab.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => SelectMode(true)) });
@@ -114,6 +118,76 @@ public class MainPage : ContentPage
             }
         };
         directPanel.Add(directSummary);
+
+        // 부팅 이미지 선택: 파일 브라우저로 ISO/WIM을 지정한다.
+        var imagePathLabel = new Label
+        {
+            Text = "선택된 부팅 이미지가 없습니다.",
+            FontSize = 12, TextColor = muted,
+            LineBreakMode = LineBreakMode.MiddleTruncation,
+            VerticalOptions = LayoutOptions.Center
+        };
+        selectedBootImageLabel = imagePathLabel;
+        var browseButton = new Button
+        {
+            Text = "파일 찾기", FontSize = 13, FontAttributes = FontAttributes.Bold,
+            TextColor = Colors.White, BackgroundColor = blue,
+            CornerRadius = 9, HeightRequest = 42, WidthRequest = 104
+        };
+        browseButton.Clicked += async (_, _) =>
+        {
+            try
+            {
+                var file = await FilePicker.Default.PickAsync(new PickOptions
+                {
+                    PickerTitle = "부팅 이미지 선택 (ISO / WIM)",
+                    FileTypes = new FilePickerFileType(new Dictionary<DevicePlatform, IEnumerable<string>>
+                    {
+                        [DevicePlatform.WinUI] = new[] { ".iso", ".wim" }
+                    })
+                });
+                if (file == null) return;
+                imagePathLabel.Text = file.FileName;
+                imagePathLabel.TextColor = ink;
+                AppLogger.Info($"Direct boot image selected: {file.FileName}");
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Error("Boot image selection failed.", ex);
+                await DisplayAlert("파일 선택 실패", ex.Message, "확인");
+            }
+        };
+        var imagePickerRow = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto)
+            },
+            ColumnSpacing = 10,
+            VerticalOptions = LayoutOptions.Center
+        };
+        imagePickerRow.Add(new Border
+        {
+            BackgroundColor = Colors.White, Stroke = Color.FromArgb("#DCE6F2"),
+            StrokeShape = new RoundRectangle { CornerRadius = 9 },
+            Padding = new Thickness(12, 8), HeightRequest = 42,
+            Content = imagePathLabel
+        });
+        imagePickerRow.Add(browseButton, 1);
+        directPanel.Add(new Label
+        {
+            Text = "부팅 이미지", FontSize = 15, FontAttributes = FontAttributes.Bold,
+            TextColor = ink
+        });
+        directPanel.Add(imagePickerRow);
+
+        directHelp = new Label
+        {
+            Text = "자동 설정 안내\\n① 서버 네트워크 어댑터를 확인합니다.\\n② 서버 IP를 192.168.10.1로 설정합니다.\\n③ DHCP가 클라이언트에 192.168.10.10부터 주소를 할당하도록 준비합니다.\\n④ 선택한 ISO/WIM 부팅 이미지를 등록하고 클라이언트의 부팅 요청을 기다립니다.\\n\\n연결을 중지하면 프로그램이 변경한 네트워크 설정을 원래 상태로 복원하도록 설계합니다.",
+            FontSize = 12, TextColor = muted, LineHeight = 1.25,
+            LineBreakMode = LineBreakMode.WordWrap
+        };
 
         // 공유기 환경에서는 여러 서버와 클라이언트를 개별 관리한다.
         routerPanel.Add(SectionTitle("서버"));
@@ -234,6 +308,22 @@ public class MainPage : ContentPage
             await SetStatus($"{mode} 환경을 선택했습니다.");
         };
         body.Add(connectButton);
+        if (directHelp != null) body.Add(new Border
+        {
+            BackgroundColor = Color.FromArgb("#EEF4FB"),
+            Stroke = Color.FromArgb("#D8E5F4"),
+            StrokeShape = new RoundRectangle { CornerRadius = 11 },
+            Padding = new Thickness(14, 12),
+            Content = new VerticalStackLayout
+            {
+                Spacing = 6,
+                Children =
+                {
+                    new Label { Text = "다이렉트 연결 자동 설정 도움말", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = navy },
+                    directHelp
+                }
+            }
+        });
 
         Content = new ScrollView { Content = body };
     }
