@@ -42,7 +42,7 @@ jobs:
           if (!(Test-Path (Join-Path $publish 'EasyBoot.exe'))) { throw 'EasyBoot.exe is missing from publish output.' }
           if (!(Test-Path (Join-Path $publish 'coreclr.dll'))) { throw '.NET runtime is not self-contained: coreclr.dll is missing.' }
           $dist = Join-Path $PWD 'dist'
-          $packageRoot = Join-Path $dist 'EasyBoot-Windows-x64-v0.03'
+          $packageRoot = Join-Path $dist 'EasyBoot-Windows-x64-v0.04'
           $program = Join-Path $packageRoot 'Program'
           New-Item -ItemType Directory -Force $program | Out-Null
           Copy-Item -Path (Join-Path $publish '*') -Destination $program -Recurse -Force
@@ -62,7 +62,7 @@ jobs:
           '@ | Set-Content -Path (Join-Path $packageRoot '00_이지부트_실행.cmd') -Encoding ASCII
 
           @'
-          이지부트 Windows x64 포터블 실행 패키지 v0.03
+          이지부트 Windows x64 포터블 실행 패키지 v0.04
 
           1. 이 ZIP 전체를 원하는 위치에 압축 해제합니다.
           2. 최상위 폴더의 00_이지부트_실행.cmd를 두 번 클릭합니다.
@@ -75,11 +75,11 @@ jobs:
           현재 버전은 화면 흐름 확인용 인터페이스입니다. 실제 DHCP/PXE/TFTP/HTTP 네트워크 부팅 기능은 아직 연결되지 않았습니다.
           '@ | Set-Content -Path (Join-Path $packageRoot '실행방법.txt') -Encoding UTF8
 
-          $zip = Join-Path $dist 'EasyBoot-Windows-x64-v0.03.zip'
+          $zip = Join-Path $dist 'EasyBoot-Windows-x64-v0.04.zip'
           if (Test-Path $zip) { Remove-Item $zip -Force }
           [System.IO.Compression.ZipFile]::CreateFromDirectory($packageRoot, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          [System.IO.File]::WriteAllText($zip + '.sha256', "$hash  EasyBoot-Windows-x64-v0.03.zip`n", [System.Text.Encoding]::ASCII)
+          [System.IO.File]::WriteAllText($zip + '.sha256', "$hash  EasyBoot-Windows-x64-v0.04.zip`n", [System.Text.Encoding]::ASCII)
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
           try {
             $names = @($archive.Entries | ForEach-Object FullName)
@@ -91,8 +91,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: EasyBoot-Windows-x64-v0.03
+          name: EasyBoot-Windows-x64-v0.04
           path: |
-            dist/EasyBoot-Windows-x64-v0.03.zip
-            dist/EasyBoot-Windows-x64-v0.03.zip.sha256
+            dist/EasyBoot-Windows-x64-v0.04.zip
+            dist/EasyBoot-Windows-x64-v0.04.zip.sha256
           if-no-files-found: error
