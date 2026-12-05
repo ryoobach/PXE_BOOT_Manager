@@ -357,3 +357,14 @@
 - 조치: `MauiImage`도 `../../assets/branding/png/app-icon.png`를 참조하도록 수정. `MauiIcon`과 출력 논리 이름은 각각 `app_icon.png`, `app_icon_image.png`로 분리해 중복 출력명 방지.
 - 정식 버전: v0.04 후보 유지. 빌드 성공 전 버전 증가 없음.
 - 다음 검증: Windows x64 self-contained publish, ZIP 구조, `Program/coreclr.dll`, SHA-256 및 artifact 업로드 확인.
+
+
+## 2026-12-05 — v0.04 Windows x64 포터블 빌드 성공
+- 수정 후 실행: GitHub Actions run 47472658431 (#52), 커밋 730f84421693e2655ef8c32e46bf53ba07f82f6e
+- 결과: Windows x64 self-contained publish 성공, 포터블 폴더/ZIP/SHA-256 생성 성공, artifact 업로드 성공.
+- 해결: `MauiImage`의 이전 PNG 경로를 실제 저장소 경로 `assets/branding/png/app-icon.png`로 통일.
+- 산출물: `EasyBoot-Windows-x64-v0.04`, artifact ID 15913210575.
+- SHA-256: `dc034dd99747f366be2f530c7da1f020f9df6f78d3cc521294b05c93ab3f1c3c`.
+- 정식 Windows x64 빌드 버전: v0.04.
+- 검증 범위: 빌드, self-contained publish, ZIP 내부 실행 CMD/Program/EasyBoot.exe/coreclr.dll 구조, SHA-256 및 artifact 업로드 성공.
+- 미검증: 실제 사용자 PC에서 앱 실행/화면 표시 및 실제 DHCP/PXE/TFTP 네트워크 부팅. 현재 연결 버튼은 UI 확인용이며 실제 네트워크 기능은 아직 구현되지 않음.
