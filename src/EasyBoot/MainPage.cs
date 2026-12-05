@@ -309,20 +309,28 @@ public class MainPage : ContentPage
             await SetStatus($"{mode} 환경을 선택했습니다.");
         };
         body.Add(connectButton);
-        if (directHelp != null)\n        {\n            directHelpCard = new Border\n            {
-            BackgroundColor = Color.FromArgb("#EEF4FB"),
-            Stroke = Color.FromArgb("#D8E5F4"),
-            StrokeShape = new RoundRectangle { CornerRadius = 11 },
-            Padding = new Thickness(14, 12),
-            Content = new VerticalStackLayout
+        if (directHelp != null)
+        {
+            directHelpCard = new Border
             {
-                Spacing = 6,
-                Children =
+                BackgroundColor = Color.FromArgb("#EEF4FB"),
+                Stroke = Color.FromArgb("#D8E5F4"),
+                StrokeShape = new RoundRectangle { CornerRadius = 11 },
+                Padding = new Thickness(14, 12),
+                Content = new VerticalStackLayout
                 {
-                    new Label { Text = "다이렉트 연결 자동 설정 도움말", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = navy },
-                    directHelp
+                    Spacing = 6,
+                    Children =
+                    {
+                        new Label { Text = "다이렉트 연결 자동 설정 도움말", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = navy },
+                        directHelp
+                    }
                 }
-            };\n            body.Add(directHelpCard);\n        }\n\n        Content = new ScrollView { Content = body };
+            };
+            body.Add(directHelpCard);
+        }
+
+        Content = new ScrollView { Content = body };
     }
 
     Button CreateRowActionButton(string title, Color color) => new()
