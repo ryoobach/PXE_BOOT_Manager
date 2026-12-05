@@ -65,11 +65,16 @@ public class MainPage : ContentPage
         modeTabs.Add(directTab);
         modeTabs.Add(routerTab, 1);
 
+        var directPanel = new VerticalStackLayout { Spacing = 10, IsVisible = true };
+        var routerPanel = new VerticalStackLayout { Spacing = 12, IsVisible = false };
+
         void SelectMode(bool direct)
         {
             directMode = direct;
             StyleModeTab(directTab, direct);
             StyleModeTab(routerTab, !direct);
+            directPanel.IsVisible = direct;
+            routerPanel.IsVisible = !direct;
             if (connectButton != null)
                 connectButton.Text = "연결 시작";
         }
@@ -77,10 +82,41 @@ public class MainPage : ContentPage
         directTab.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => SelectMode(true)) });
         routerTab.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => SelectMode(false)) });
         body.Add(modeTabs);
+        body.Add(directPanel);
+        body.Add(routerPanel);
         SelectMode(true);
 
-        // 서버와 클라이언트별 선택 및 개별 연결/해제 조작 영역
-        body.Add(SectionTitle("서버"));
+        // 다이렉트 연결은 서버 1대와 클라이언트 1대만 표시한다.
+        var directSummary = new Border
+        {
+            BackgroundColor = Colors.White,
+            Stroke = Color.FromArgb("#E0E8F1"),
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            Padding = new Thickness(18, 22),
+            Content = new VerticalStackLayout
+            {
+                Spacing = 12,
+                Children =
+                {
+                    new Label
+                    {
+                        Text = "서버 1대  ↔  클라이언트 1대",
+                        FontSize = 19, FontAttributes = FontAttributes.Bold,
+                        TextColor = navy, HorizontalTextAlignment = TextAlignment.Center
+                    },
+                    new Label
+                    {
+                        Text = "랜 케이블로 두 장치를 직접 연결합니다.",
+                        FontSize = 13, TextColor = muted,
+                        HorizontalTextAlignment = TextAlignment.Center
+                    }
+                }
+            }
+        };
+        directPanel.Add(directSummary);
+
+        // 공유기 환경에서는 여러 서버와 클라이언트를 개별 관리한다.
+        routerPanel.Add(SectionTitle("서버"));
         var serverList = new VerticalStackLayout { Spacing = 8 };
         foreach (var serverName in new[] { "S1", "S2" })
         {
@@ -123,9 +159,9 @@ public class MainPage : ContentPage
                 Content = row
             });
         }
-        body.Add(serverList);
+        routerPanel.Add(serverList);
 
-        body.Add(SectionTitle("클라이언트"));
+        routerPanel.Add(SectionTitle("클라이언트"));
         var clientList = new VerticalStackLayout { Spacing = 8 };
         foreach (var clientName in new[] { "C1", "C2", "C3", "C4" })
         {
@@ -177,7 +213,7 @@ public class MainPage : ContentPage
                 Content = row
             });
         }
-        body.Add(clientList);
+        routerPanel.Add(clientList);
 
         var logButton = new Button
         {
